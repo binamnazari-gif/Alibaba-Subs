@@ -1,0 +1,18 @@
+# Ali baba Subscription Sources
+# Add or remove Telegram public channels or raw subscription URLs anytime.
+# Lines starting with # are ignored.
+
+# Priority 0: Your own primary Telegram channel
+https://t.me/ex_proxies
+
+# Additional public Telegram channels
+https://t.me/filembad
+https://t.me/persianvpnhub
+https://t.me/mehrosaboran
+
+# Curated high-quality GitHub V2Ray subscriptions (auto-updated every 15-30m)
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt
+https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt
+https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt
+https://raw.githubusercontent.com/Mokafela/Config-Finder/master/split/sub-ALL.txt
