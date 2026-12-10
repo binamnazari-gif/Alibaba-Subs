@@ -10,9 +10,11 @@ https://t.me/filembad
 https://t.me/persianvpnhub
 https://t.me/mehrosaboran
 
-# Curated high-quality GitHub V2Ray subscriptions (auto-updated every 15-30m)
+# Curated high-quality GitHub V2Ray subscriptions (auto-updated)
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
 https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt
 https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt
 https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt
 https://raw.githubusercontent.com/Mokafela/Config-Finder/master/split/sub-ALL.txt
+https://github.com/Epodonios/v2ray-configs/raw/main/All_Configs_Sub.txt
+https://raw.githubusercontent.com/AyhanMansur/ayhan-meli-shecan/refs/heads/main/sub.txt
