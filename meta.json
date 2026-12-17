@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-16T23:04:41.805251+00:00",
-  "total_collected": 5720,
-  "qualified_unique": 1720,
+  "updated_utc": "2026-12-17T05:54:58.705693+00:00",
+  "total_collected": 5704,
+  "qualified_unique": 1691,
   "published_alive": 180,
   "protocols": {
-    "vless-reality": 34,
-    "trojan-tls": 142,
+    "vless-reality": 30,
+    "trojan-tls": 146,
     "vless-ws-tls": 4
   }
 }
