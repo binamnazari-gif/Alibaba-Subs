@@ -1,0 +1,13 @@
+{
+  "updated_at_utc": "2026-12-26T16:24:13Z",
+  "published_count": 120,
+  "raw_tested_rows": 744,
+  "median_delay_ms": 163,
+  "fastest_delay_ms": 15,
+  "slowest_delay_ms": 363,
+  "protocols": {
+    "ss": 43,
+    "vless": 17,
+    "vmess": 60
+  }
+}
