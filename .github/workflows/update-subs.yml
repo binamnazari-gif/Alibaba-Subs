@@ -79,7 +79,7 @@ jobs:
 
           /tmp/xray-knife http \
             -f /tmp/candidates.txt \
-            -w 60 \
+            --threads 60 \
             -x csv \
             -o /tmp/results.csv \
             --sort \
