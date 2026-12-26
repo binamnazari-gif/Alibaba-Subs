@@ -1,0 +1,130 @@
+name: Auto-Curate Alibaba-Subs (xray-knife)
+
+on:
+  schedule:
+    # Run every 3 hours (at :17 past the hour to avoid GitHub top-of-hour queue spikes)
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      max_candidates:
+        description: 'Max pre-filtered candidates sent to xray-knife'
+        required: false
+        default: '750'
+      max_output:
+        description: 'Max verified configs published to sub.txt'
+        required: false
+        default: '120'
+      carry_kb:
+        description: 'Real-traffic --carry payload size in KB'
+        required: false
+        default: '256'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alibaba-subs-curate
+  cancel-in-progress: true
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download latest xray-knife (Linux amd64)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/xk
+          curl -fsSL -L "https://github.com/lilendian0x00/xray-knife/releases/latest/download/Xray-knife-linux-64.zip" -o /tmp/xk/xray-knife.zip
+          unzip -oq /tmp/xk/xray-knife.zip -d /tmp/xk/extracted
+          BIN_PATH="$(find /tmp/xk/extracted -type f -name 'xray-knife' | head -n 1)"
+          if [ -z "$BIN_PATH" ]; then
+            echo "ERROR: xray-knife binary not found in archive"
+            ls -laR /tmp/xk/extracted
+            exit 1
+          fi
+          chmod +x "$BIN_PATH"
+          cp "$BIN_PATH" /tmp/xray-knife
+          /tmp/xray-knife --help | head -n 15
+
+      - name: Stage 1 — Collect & Security Pre-filter
+        env:
+          MAX_CANDIDATES: ${{ github.event.inputs.max_candidates || '750' }}
+        run: |
+          python3 scripts/collect_and_prefilter.py \
+            --sources sources.txt \
+            --existing sub.txt \
+            --output /tmp/candidates.txt \
+            --max-candidates "${MAX_CANDIDATES}" \
+            --max-per-host 4
+
+      - name: Stage 2 — Real-Traffic Verification (xray-knife http --carry)
+        env:
+          CARRY_KB: ${{ github.event.inputs.carry_kb || '256' }}
+        run: |
+          set +e
+          if [ ! -s /tmp/candidates.txt ]; then
+            echo "No candidates collected; skipping xray-knife."
+            exit 0
+          fi
+
+          /tmp/xray-knife http \
+            -f /tmp/candidates.txt \
+            -w 60 \
+            -x csv \
+            -o /tmp/results.csv \
+            --sort \
+            --carry \
+            --carry-amount "${CARRY_KB}" \
+            --carry-timeout 5000 \
+            --quiet
+          RC=$?
+          set -e
+
+          echo "xray-knife exited with code: ${RC}"
+          # v11 exit code contract: 0 = ok, 3 = nothing passed (not a crash)
+          if [ "$RC" -ne 0 ] && [ "$RC" -ne 3 ]; then
+            echo "xray-knife failed with unexpected exit code ${RC}"
+            exit "$RC"
+          fi
+
+          if [ -f /tmp/results.csv ]; then
+            echo "Verified result rows: $(wc -l < /tmp/results.csv)"
+            head -n 5 /tmp/results.csv || true
+          fi
+
+      - name: Stage 3 — Rank, Tag & Publish sub.txt
+        env:
+          MAX_OUTPUT: ${{ github.event.inputs.max_output || '120' }}
+        run: |
+          python3 scripts/finalize_sub.py \
+            --results /tmp/results.csv \
+            --out-plain sub.txt \
+            --out-b64 sub_b64.txt \
+            --out-stats stats.json \
+            --max-delay 2500 \
+            --max-output "${MAX_OUTPUT}" \
+            --max-per-host 3 \
+            --min-survivors 10
+
+      - name: Commit & Push Updated Subscription
+        run: |
+          git config user.name "alibaba-subs-bot"
+          git config user.email "alibaba-subs-bot@users.noreply.github.com"
+          git add sub.txt sub_b64.txt stats.json
+          if git diff --staged --quiet; then
+            echo "No subscription changes to commit."
+            exit 0
+          fi
+          COUNT="$(wc -l < sub.txt | tr -d ' ')"
+          git commit -m "chore(subs): update ${COUNT} verified configs [skip ci]"
+          git push
