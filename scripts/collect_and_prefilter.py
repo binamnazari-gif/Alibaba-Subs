@@ -153,15 +153,20 @@ def parse_and_sanitize_uri(uri: str) -> Optional[Tuple[str, str, str, str]]:
 
     # ---- SHADOWSOCKS (SIP002 or legacy base64) ----
     if proto == "ss":
+        host = ""
+        port = None
+        userinfo = ""
         try:
             parsed = urllib.parse.urlsplit(uri)
+            host = (parsed.hostname or "").lower()
+            port = parsed.port
+            userinfo = parsed.username or ""
+            if parsed.password:
+                userinfo = f"{userinfo}:{parsed.password}"
         except Exception:
-            return None
-        host = (parsed.hostname or "").lower()
-        port = parsed.port
-        userinfo = parsed.username or ""
-        if parsed.password:
-            userinfo = f"{userinfo}:{parsed.password}"
+            host = ""
+            port = None
+            userinfo = ""
 
         if not host or not port:
             # Legacy ss://base64(method:pass@host:port)#remark
@@ -198,12 +203,11 @@ def parse_and_sanitize_uri(uri: str) -> Optional[Tuple[str, str, str, str]]:
     # ---- URL-based protocols: VLESS, TROJAN, HY2, TUIC ----
     try:
         parsed = urllib.parse.urlsplit(uri)
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+        user = parsed.username or ""
     except Exception:
         return None
-
-    host = (parsed.hostname or "").lower()
-    port = parsed.port
-    user = parsed.username or ""
     if is_private_or_bad_host(host) or not port or not (1 <= port <= 65535) or not user:
         return None
 
