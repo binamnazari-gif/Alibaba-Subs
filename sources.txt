@@ -18,3 +18,6 @@ https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt
 https://raw.githubusercontent.com/Mokafela/Config-Finder/master/split/sub-ALL.txt
 https://github.com/Epodonios/v2ray-configs/raw/main/All_Configs_Sub.txt
 https://raw.githubusercontent.com/AyhanMansur/ayhan-meli-shecan/refs/heads/main/sub.txt
+
+https://sub.shadowproxy66.workers.dev/sub/736218dc-3cdf-4e93-bb5b-1d726418e43e
+https://kral.shadowproxy66.cc.cd
