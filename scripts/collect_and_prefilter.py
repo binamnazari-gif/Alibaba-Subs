@@ -339,7 +339,7 @@ def main() -> int:
     parser.add_argument("--sources", default="sources.txt", help="Path to upstream sources file")
     parser.add_argument("--existing", default="sub.txt", help="Existing sub.txt to seed survivors")
     parser.add_argument("--output", default="/tmp/candidates.txt", help="Output candidate URI file")
-    parser.add_argument("--max-candidates", type=int, default=750, help="Maximum candidates to send to xray-knife")
+    parser.add_argument("--max-candidates", type=int, default=900, help="Maximum candidates to send to xray-knife")
     parser.add_argument("--max-per-host", type=int, default=4, help="Maximum raw candidates per unique host")
     parser.add_argument("--timeout", type=int, default=20, help="Per-source HTTP timeout in seconds")
     parser.add_argument("--seed", type=int, default=None, help="Optional RNG seed for reproducibility")
@@ -464,19 +464,31 @@ def main() -> int:
             break
         selected.append(item[0])
 
+    # Cap Shadowsocks to 12% of candidate pool so xray-knife focuses on
+    # DPI-resilient VLESS/Trojan/VMess/HY2/TUIC protocols for Iranian SIMs
+    max_ss_candidates = max(15, int(args.max_candidates * 0.12))
+    ss_selected = sum(1 for item in survivors[: args.max_candidates] if item[1] == "ss")
+    ss_selected += sum(1 for item in tg_priority if item[1] == "ss")
+
     proto_indices = {p: 0 for p in proto_order}
     while len(selected) < args.max_candidates:
         progressed = False
         for p in proto_order:
             if len(selected) >= args.max_candidates:
                 break
+            if p == "ss" and ss_selected >= max_ss_candidates:
+                continue
             bucket = fresh_by_proto.get(p, [])
             idx = proto_indices[p]
-            burst = 2 if p in ("vless", "trojan") else 1
+            burst = 3 if p == "vless" else (2 if p in ("trojan", "vmess") else 1)
             for _ in range(burst):
+                if p == "ss" and ss_selected >= max_ss_candidates:
+                    break
                 if idx < len(bucket) and len(selected) < args.max_candidates:
                     selected.append(bucket[idx][0])
                     idx += 1
+                    if p == "ss":
+                        ss_selected += 1
                     progressed = True
             proto_indices[p] = idx
         if not progressed:
