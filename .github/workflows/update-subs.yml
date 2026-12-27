@@ -9,11 +9,11 @@ on:
       max_candidates:
         description: 'Max pre-filtered candidates sent to xray-knife'
         required: false
-        default: '750'
+        default: '900'
       max_output:
         description: 'Max verified configs published to sub.txt'
         required: false
-        default: '120'
+        default: '220'
       carry_kb:
         description: 'Real-traffic --carry payload size in KB'
         required: false
@@ -58,7 +58,7 @@ jobs:
 
       - name: Stage 1 — Collect & Security Pre-filter
         env:
-          MAX_CANDIDATES: ${{ github.event.inputs.max_candidates || '750' }}
+          MAX_CANDIDATES: ${{ github.event.inputs.max_candidates || '900' }}
         run: |
           python3 scripts/collect_and_prefilter.py \
             --sources sources.txt \
@@ -104,7 +104,7 @@ jobs:
 
       - name: Stage 3 — Rank, Tag & Publish sub.txt
         env:
-          MAX_OUTPUT: ${{ github.event.inputs.max_output || '120' }}
+          MAX_OUTPUT: ${{ github.event.inputs.max_output || '220' }}
         run: |
           python3 scripts/finalize_sub.py \
             --results /tmp/results.csv \
