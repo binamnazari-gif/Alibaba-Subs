@@ -1,15 +1,14 @@
 {
-  "updated_at_utc": "2026-12-30T17:00:33Z",
+  "updated_at_utc": "2026-12-30T23:38:07Z",
   "published_count": 220,
   "raw_tested_rows": 895,
-  "median_delay_ms": 200,
-  "fastest_delay_ms": 63,
-  "slowest_delay_ms": 1146,
+  "median_delay_ms": 193,
+  "fastest_delay_ms": 50,
+  "slowest_delay_ms": 2474,
   "protocols": {
     "hy2": 14,
     "ss": 26,
-    "trojan": 1,
     "vless": 108,
-    "vmess": 71
+    "vmess": 72
   }
 }
